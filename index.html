@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Personagens de Rick and Morty</title>
+  <style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 16px;
+  font-family: system-ui, sans-serif;
+  text-align: center;
+  background: #101820;
+  color: #f4f4f4;
+}
+
+h1 { color: #97ce4c; }
+
+form, nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+
+input, select, button {
+  padding: 10px 14px;
+  font-size: 1rem;
+  border: 0;
+  border-radius: 6px;
+}
+
+button { background: #97ce4c; color: #101820; cursor: pointer; }
+button:disabled { opacity: 0.4; cursor: default; }
+
+main {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+  max-width: 1100px;
+  margin: 16px auto;
+}
+
+article {
+  background: #1f2c38;
+  border-radius: 10px;
+  overflow: hidden;
+  padding-bottom: 8px;
+}
+
+article img { width: 100%; display: block; }
+article h2 { font-size: 1.1rem; margin: 10px 8px; }
+article p { margin: 4px 8px; }
+  </style>
+</head>
+<body>
+  <h1>Personagens de Rick and Morty</h1>
+
+  <form id="formulario">
+    <input id="busca" type="text" placeholder="Nome do personagem" aria-label="Nome do personagem">
+    <select id="status" aria-label="Status">
+      <option value="">Todos os status</option>
+      <option value="alive">Vivo</option>
+      <option value="dead">Morto</option>
+      <option value="unknown">Desconhecido</option>
+    </select>
+    <button type="submit">Buscar</button>
+  </form>
+
+  <p id="mensagem" aria-live="polite"></p>
+  <main id="lista"></main>
+
+  <nav>
+    <button id="anterior" disabled>Anterior</button>
+    <span id="pagina"></span>
+    <button id="proxima" disabled>Próxima</button>
+  </nav>
+
+  <script>
+const URL_API = "https://rickandmortyapi.com/api/character";
+
+const formulario = document.getElementById("formulario");
+const busca = document.getElementById("busca");
+const status = document.getElementById("status");
+const mensagem = document.getElementById("mensagem");
+const lista = document.getElementById("lista");
+const anterior = document.getElementById("anterior");
+const proxima = document.getElementById("proxima");
+const pagina = document.getElementById("pagina");
+
+const traducoes = { Alive: "Vivo", Dead: "Morto", unknown: "Desconhecido" };
+
+let paginaAtual = 1;
+// Guarda o filtro da última busca, usado ao trocar de página
+let filtro = { name: "", status: "" };
+
+async function carregarPersonagens() {
+  mensagem.textContent = "Carregando...";
+  lista.innerHTML = "";
+  pagina.textContent = "";
+  anterior.disabled = true;
+  proxima.disabled = true;
+
+  // Monta os parâmetros da URL: ?page=1&name=rick&status=alive
+  const parametros = new URLSearchParams({ page: paginaAtual, ...filtro });
+
+  try {
+    const resposta = await fetch(`${URL_API}?${parametros}`);
+
+    // A API responde 404 quando nenhum personagem é encontrado
+    if (resposta.status === 404) {
+      mensagem.textContent = "Nenhum personagem encontrado.";
+      return;
+    }
+    // O fetch não gera erro sozinho em respostas como 429 ou 500
+    if (!resposta.ok) {
+      throw new Error(`Erro HTTP ${resposta.status}`);
+    }
+
+    const dados = await resposta.json();
+
+    mensagem.textContent = `${dados.info.count} personagens encontrados`;
+    dados.results.forEach(criarCard);
+
+    pagina.textContent = `Página ${paginaAtual} de ${dados.info.pages}`;
+    anterior.disabled = !dados.info.prev;
+    proxima.disabled = !dados.info.next;
+  } catch (erro) {
+    console.error(erro);
+    mensagem.textContent = "Não foi possível carregar. Tente buscar novamente.";
+  }
+}
+
+function criarCard(personagem) {
+  const card = document.createElement("article");
+
+  const imagem = document.createElement("img");
+  imagem.src = personagem.image;
+  imagem.alt = personagem.name;
+
+  const nome = document.createElement("h2");
+  nome.textContent = personagem.name;
+
+  const detalhes = document.createElement("p");
+  detalhes.textContent = `${traducoes[personagem.status]} - ${personagem.species}`;
+
+  const origem = document.createElement("p");
+  origem.textContent = `Origem: ${personagem.origin.name}`;
+
+  card.append(imagem, nome, detalhes, origem);
+  lista.appendChild(card);
+}
+
+formulario.addEventListener("submit", (evento) => {
+  evento.preventDefault(); // impede a página de recarregar
+  filtro = { name: busca.value.trim(), status: status.value };
+  paginaAtual = 1;
+  carregarPersonagens();
+});
+
+anterior.addEventListener("click", () => {
+  paginaAtual--;
+  carregarPersonagens();
+});
+
+proxima.addEventListener("click", () => {
+  paginaAtual++;
+  carregarPersonagens();
+});
+
+carregarPersonagens();
+  </script>
+</body>
+</html>
