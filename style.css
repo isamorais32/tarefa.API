@@ -1,0 +1,49 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 16px;
+  font-family: system-ui, sans-serif;
+  text-align: center;
+  background: #101820;
+  color: #f4f4f4;
+}
+
+h1 { color: #97ce4c; }
+
+form, nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+
+input, select, button {
+  padding: 10px 14px;
+  font-size: 1rem;
+  border: 0;
+  border-radius: 6px;
+}
+
+button { background: #97ce4c; color: #101820; cursor: pointer; }
+button:disabled { opacity: 0.4; cursor: default; }
+
+main {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+  max-width: 1100px;
+  margin: 16px auto;
+}
+
+article {
+  background: #1f2c38;
+  border-radius: 10px;
+  overflow: hidden;
+  padding-bottom: 8px;
+}
+
+article img { width: 100%; display: block; }
+article h2 { font-size: 1.1rem; margin: 10px 8px; }
+article p { margin: 4px 8px; }
